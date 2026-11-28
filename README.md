@@ -160,6 +160,8 @@ dotnet ef database update               # aplicar migraciones
 - Todas las consultas filtran por el usuario que inició sesión.
 - Usuarios desactivados no pueden entrar; su sesión abierta se cierra en menos de 1 minuto.
 - Sin cadenas de conexión ni claves en el repositorio: `.env` y User Secrets quedan fuera de Git.
+- Usa la misma cookie de inicio de página. Sin sesión responde error 401 en vez de redirigir al login.
+- POST, PUT y DELETE exigen el token antifalsificación en el `RequestVerificationToken`
 
 ## Declaración de uso de IA
 
