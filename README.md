@@ -6,12 +6,13 @@ Proyecto final de Programación Web (IF2003), grupo 603.
 
 **Integrantes:** Miguel Angel Holguin · Angie Juliana Vargas · Ana Sofía Henao Agudelo
 
-**Dirección pública:** ⚠️ COMPLETAR `https://<app>.azurewebsites.net`
+**Dirección pública:** `https://finanzapp-angcexfjcqfheebr.brazilsouth-01.azurewebsites.net/Users`
 
 **Documento de definición:** [docs/definicion.md](docs/definicion.md)
 
 ![Dashboard de FinanzApp](docs/captura-dashboard.png)
-<!-- ⚠️ COMPLETAR: guardar una captura real del dashboard en docs/captura-dashboard.png -->
+<img width="1459" height="769" alt="image" src="https://github.com/user-attachments/assets/ce580b39-6d3a-4cb4-b18a-db22e1963923" />
+
 
 **Tecnologías:** ASP.NET Core MVC 11 · Razor · Entity Framework Core 11 · PostgreSQL 16 · ASP.NET Core Identity · Bootstrap 5 · Chart.js
 
@@ -19,8 +20,8 @@ Proyecto final de Programación Web (IF2003), grupo 603.
 
 | Rol | Correo | Contraseña |
 | --- | --- | --- |
-| Admin | ⚠️ COMPLETAR | ⚠️ COMPLETAR |
-| User | ⚠️ COMPLETAR | ⚠️ COMPLETAR |
+| Admin | COMPLETAR en .env | COMPLETAR en .env |
+| User | anabanana@bananos.ru | ana123456! |
 
 En local, el administrador se crea con los User Secrets `Admin:Email` y `Admin:Password` (paso 4). Los usuarios con rol `User` se crean desde la pantalla **Registrarse**.
 
