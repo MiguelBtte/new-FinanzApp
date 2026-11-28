@@ -1,0 +1,168 @@
+@model FinanzApp.ViewModels.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Inicio";
+}
+
+<div class="dashboard">
+
+    <section class="dashboard-heading d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+            <p class="eyebrow">RESUMEN FINANCIERO</p>
+            <h1>Hola, @Model.FullName.Split(' ')[0].</h1>
+            <p class="dashboard-subtitle">
+                Aquí tienes un resumen de tu actividad financiera.
+            </p>
+        </div>
+
+        <a class="btn btn-primary" asp-controller="Transactions" asp-action="Create">
+            + Registrar movimiento
+        </a>
+    </section>
+
+    <section class="balance-card">
+        <p class="card-label">BALANCE TOTAL</p>
+        <h2 class="@(Model.Balance < 0 ? "expense-value" : "")">
+            $ @Model.Balance.ToString("N0") <span>COP</span>
+        </h2>
+        <p class="balance-description">
+            Este es el resultado de tus ingresos menos tus gastos.
+        </p>
+    </section>
+
+    <section class="summary-grid">
+
+        <article class="summary-card">
+            <p class="card-label">INGRESOS</p>
+            <h3 class="income-value">
+                $ @Model.TotalIncome.ToString("N0")
+            </h3>
+            <p class="summary-description">Dinero recibido</p>
+        </article>
+
+        <article class="summary-card">
+            <p class="card-label">GASTOS</p>
+            <h3 class="expense-value">
+                $ @Model.TotalExpenses.ToString("N0")
+            </h3>
+            <p class="summary-description">Dinero gastado</p>
+        </article>
+
+    </section>
+
+    <section class="summary-grid">
+
+        @* Gráfico de gastos del mes por categoría (RF-14). *@
+        <article class="summary-card">
+            <p class="card-label">GASTOS DE ESTE MES</p>
+
+            @if (Model.ExpensesByCategory.Count == 0)
+            {
+                <p class="summary-description mt-3">Aún no hay gastos este mes.</p>
+            }
+            else
+            {
+                <div class="chart-box">
+                    <canvas id="expensesChart"></canvas>
+                </div>
+            }
+        </article>
+
+        @* Presupuestos vigentes (RF-13, RN-08). *@
+        <article class="summary-card">
+            <div class="d-flex justify-content-between">
+                <p class="card-label">PRESUPUESTOS ACTIVOS</p>
+                <a asp-controller="Budgets" asp-action="Index" class="small text-decoration-none">Ver todos →</a>
+            </div>
+
+            @if (Model.ActiveBudgets.Count == 0)
+            {
+                <p class="summary-description mt-3">
+                    No tienes presupuestos vigentes.
+                    <a asp-controller="Budgets" asp-action="Create">Crea uno</a>.
+                </p>
+            }
+            else
+            {
+                @foreach (var budget in Model.ActiveBudgets)
+                {
+                    <partial name="_BudgetProgress" model="budget" />
+                }
+            }
+        </article>
+
+    </section>
+
+    <section class="transactions-section">
+        <div class="section-heading d-flex justify-content-between align-items-end">
+            <div>
+                <p class="eyebrow">ACTIVIDAD</p>
+                <h2>Movimientos recientes</h2>
+                <p class="summary-description">
+                    @Model.TransactionCount movimientos registrados
+                </p>
+            </div>
+            <a asp-controller="Transactions" asp-action="Index" class="text-decoration-none">Ver todos →</a>
+        </div>
+
+        @if (Model.RecentTransactions.Count == 0)
+        {
+            <div class="empty-state">
+                <div class="empty-icon">＋</div>
+                <h3>Aún no tienes movimientos</h3>
+                <p>Registra tu primer ingreso o gasto para comenzar.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive mt-3">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Descripción</th>
+                            <th>Categoría</th>
+                            <th>Fecha</th>
+                            <th class="text-end">Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.RecentTransactions)
+                        {
+                            <partial name="_TransactionRow" model="item" />
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+</div>
+
+@section Scripts {
+    @if (Model.ExpensesByCategory.Count > 0)
+    {
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+        <script>
+            // Datos enviados desde el servidor en formato JSON.
+            const labels = @Json.Serialize(Model.ExpensesByCategory.Select(c => c.CategoryName));
+            const values = @Json.Serialize(Model.ExpensesByCategory.Select(c => c.Total));
+
+            new Chart(document.getElementById("expensesChart"), {
+                type: "doughnut",
+                data: {
+                    labels: labels,
+                    datasets: [{ data: values, backgroundColor: chartColors }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: "bottom" },
+                        tooltip: {
+                            callbacks: { label: ctx => " " + ctx.label + ": " + formatMoney(ctx.raw) }
+                        }
+                    }
+                }
+            });
+        </script>
+    }
+}

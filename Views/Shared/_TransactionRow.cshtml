@@ -1,0 +1,11 @@
+@model FinanzApp.Models.Transaction
+
+@* Una fila de movimiento, usada en el dashboard. *@
+<tr>
+    <td>@(string.IsNullOrWhiteSpace(Model.Description) ? Model.Category?.Name : Model.Description)</td>
+    <td>@Model.Category?.Name</td>
+    <td>@Model.Date.ToString("dd/MM/yyyy")</td>
+    <td class="text-end text-nowrap @(Model.Type == "Income" ? "income-value" : "expense-value")">
+        @(Model.Type == "Income" ? "+" : "−") $ @Model.Amount.ToString("N0")
+    </td>
+</tr>

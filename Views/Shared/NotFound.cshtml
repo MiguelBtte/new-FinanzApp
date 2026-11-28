@@ -1,0 +1,13 @@
+@{
+    ViewData["Title"] = "Página no encontrada";
+}
+
+@* Página para recursos que no existen (404). *@
+<div class="empty-state">
+    <div class="empty-icon">?</div>
+    <h3>No encontramos lo que buscas</h3>
+    <p>La página o el registro no existe, fue eliminado o no te pertenece.</p>
+    <p>Revisa la dirección o vuelve al inicio.</p>
+
+    <a class="btn btn-primary mt-3" asp-controller="Home" asp-action="Index">Volver al inicio</a>
+</div>

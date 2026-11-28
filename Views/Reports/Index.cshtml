@@ -1,0 +1,118 @@
+@model FinanzApp.ViewModels.ReportViewModel
+
+@{
+    ViewData["Title"] = "Reportes";
+}
+
+<div class="page-heading">
+    <p class="eyebrow">ANALIZA TU DINERO</p>
+    <h1>Reportes</h1>
+    <p class="text-secondary mb-0">Ingresos y gastos del periodo que elijas.</p>
+</div>
+
+<form method="get" asp-action="Index" class="filter-bar">
+    <div>
+        <label for="from" class="form-label">Desde</label>
+        <input id="from" name="from" type="date" class="form-control" value="@Model.From.ToString("yyyy-MM-dd")" />
+    </div>
+    <div>
+        <label for="to" class="form-label">Hasta</label>
+        <input id="to" name="to" type="date" class="form-control" value="@Model.To.ToString("yyyy-MM-dd")" />
+    </div>
+    <div class="d-flex align-items-end">
+        <button type="submit" class="btn btn-dark">Ver reporte</button>
+    </div>
+</form>
+
+<section class="summary-grid three">
+    <article class="summary-card">
+        <p class="card-label">INGRESOS</p>
+        <h3 class="income-value">$ @Model.TotalIncome.ToString("N0")</h3>
+    </article>
+    <article class="summary-card">
+        <p class="card-label">GASTOS</p>
+        <h3 class="expense-value">$ @Model.TotalExpenses.ToString("N0")</h3>
+    </article>
+    <article class="summary-card">
+        <p class="card-label">BALANCE</p>
+        <h3 class="@(Model.Balance < 0 ? "expense-value" : "")">$ @Model.Balance.ToString("N0")</h3>
+    </article>
+</section>
+
+@if (Model.ByMonth.Count == 0)
+{
+    <div class="empty-state">
+        <h3>Sin datos en este periodo</h3>
+        <p>Prueba con otro rango de fechas.</p>
+    </div>
+}
+else
+{
+    @* Gráfico de barras: ingresos vs. gastos por mes (RF-14). *@
+    <article class="summary-card mb-4">
+        <p class="card-label">INGRESOS VS. GASTOS POR MES</p>
+        <div class="chart-box tall">
+            <canvas id="monthlyChart"></canvas>
+        </div>
+    </article>
+
+    @* Tabla resumen por categoría (RF-15). *@
+    <div class="table-responsive bg-white rounded-4 border p-3">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Categoría</th>
+                    <th>Tipo</th>
+                    <th class="text-end">Total</th>
+                    <th class="text-end">% del tipo</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.ByCategory)
+                {
+                    var typeTotal = item.Type == "Income" ? Model.TotalIncome : Model.TotalExpenses;
+                    var percent = typeTotal == 0 ? 0 : item.Total * 100 / typeTotal;
+
+                    <tr>
+                        <td>@item.CategoryName</td>
+                        <td>@(item.Type == "Income" ? "Ingreso" : "Gasto")</td>
+                        <td class="text-end @(item.Type == "Income" ? "income-value" : "expense-value")">
+                            $ @item.Total.ToString("N0")
+                        </td>
+                        <td class="text-end">@percent.ToString("N1") %</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@section Scripts {
+    @if (Model.ByMonth.Count > 0)
+    {
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+        <script>
+            const months = @Json.Serialize(Model.ByMonth);
+
+            new Chart(document.getElementById("monthlyChart"), {
+                type: "bar",
+                data: {
+                    labels: months.map(m => m.label),
+                    datasets: [
+                        { label: "Ingresos", data: months.map(m => m.income), backgroundColor: "#16834a" },
+                        { label: "Gastos", data: months.map(m => m.expenses), backgroundColor: "#d14b4b" }
+                    ]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    scales: { y: { ticks: { callback: value => formatMoney(value) } } },
+                    plugins: {
+                        tooltip: {
+                            callbacks: { label: ctx => " " + ctx.dataset.label + ": " + formatMoney(ctx.raw) }
+                        }
+                    }
+                }
+            });
+        </script>
+    }
+}

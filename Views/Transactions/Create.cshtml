@@ -1,0 +1,7 @@
+@model FinanzApp.ViewModels.TransactionFormViewModel
+@{ ViewData["Title"] = "Nuevo movimiento"; }
+<div class="form-card wide">
+    <p class="eyebrow">REGISTRO FINANCIERO</p><h1>Nuevo movimiento</h1>
+    <partial name="_TransactionForm" model="Model" />
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

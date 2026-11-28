@@ -1,0 +1,154 @@
+@model FinanzApp.ViewModels.TransactionIndexViewModel
+
+@{
+    ViewData["Title"] = "Movimientos";
+}
+
+<div class="page-heading d-flex flex-wrap justify-content-between align-items-end gap-3">
+    <div>
+        <p class="eyebrow">TU ACTIVIDAD</p>
+        <h1>Movimientos</h1>
+        <p class="text-secondary mb-0">Consulta, filtra y administra tus ingresos y gastos.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <button type="button" class="btn btn-outline-primary" id="quickAddToggle">Registro rápido</button>
+        <a class="btn btn-primary" asp-action="Create">+ Nuevo movimiento</a>
+    </div>
+</div>
+
+@* Token antifalsificación que usa fetch al llamar a la API. *@
+@Html.AntiForgeryToken()
+
+@* Mensajes de la API (éxito o error). *@
+<div id="apiMessage" class="alert d-none" role="alert"></div>
+
+@* Registro rápido: se envía con fetch a POST /api/transactions. *@
+<form id="quickAddForm" class="filter-bar d-none" novalidate>
+    <div>
+        <label for="qaType" class="form-label">Tipo</label>
+        <select id="qaType" name="type" class="form-select">
+            <option value="Expense">Gasto</option>
+            <option value="Income">Ingreso</option>
+        </select>
+    </div>
+    <div>
+        <label for="qaAmount" class="form-label">Valor (COP)</label>
+        <input id="qaAmount" name="amount" type="number" min="0.01" step="0.01" class="form-control" required />
+    </div>
+    <div>
+        <label for="qaCategory" class="form-label">Categoría</label>
+        <select id="qaCategory" name="categoryId" class="form-select" required>
+            <option value="">Cargando...</option>
+        </select>
+    </div>
+    <div>
+        <label for="qaDate" class="form-label">Fecha</label>
+        <input id="qaDate" name="date" type="date" class="form-control" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+    </div>
+    <div>
+        <label for="qaDescription" class="form-label">Descripción</label>
+        <input id="qaDescription" name="description" maxlength="250" class="form-control" />
+    </div>
+    <div class="d-flex gap-2 align-items-end">
+        <button type="submit" class="btn btn-primary">Guardar</button>
+    </div>
+</form>
+
+@* Filtros (RF-07). method="get" pone los filtros en la URL. *@
+<form method="get" asp-action="Index" class="filter-bar">
+    <div>
+        <label asp-for="From" class="form-label">Desde</label>
+        <input asp-for="From" class="form-control" />
+    </div>
+    <div>
+        <label asp-for="To" class="form-label">Hasta</label>
+        <input asp-for="To" class="form-control" />
+    </div>
+    <div>
+        <label asp-for="Type" class="form-label">Tipo</label>
+        <select asp-for="Type" class="form-select">
+            <option value="">Todos</option>
+            <option value="Income">Ingresos</option>
+            <option value="Expense">Gastos</option>
+        </select>
+    </div>
+    <div>
+        <label asp-for="CategoryId" class="form-label">Categoría</label>
+        <select asp-for="CategoryId" class="form-select">
+            <option value="">Todas</option>
+            @foreach (var category in Model.Categories)
+            {
+                <option value="@category.Id">@category.Name (@(category.Type == "Income" ? "ingreso" : "gasto"))</option>
+            }
+        </select>
+    </div>
+    <div class="d-flex gap-2 align-items-end">
+        <button type="submit" class="btn btn-dark">Filtrar</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+    </div>
+</form>
+
+@if (Model.Transactions.Count == 0)
+{
+    <div class="empty-state">
+        <div class="empty-icon">＋</div>
+        <h3>No hay movimientos</h3>
+        <p>No encontramos movimientos con esos filtros, o aún no has registrado ninguno.</p>
+        <a class="btn btn-primary mt-3" asp-action="Create">Registrar movimiento</a>
+    </div>
+}
+else
+{
+    @* Totales del resultado filtrado. *@
+    <div class="totals-row">
+        <span><span id="totalCount">@Model.Transactions.Count</span> movimientos</span>
+        <span class="income-value">Ingresos: <span id="totalIncome">$ @Model.TotalIncome.ToString("N0")</span></span>
+        <span class="expense-value">Gastos: <span id="totalExpenses">$ @Model.TotalExpenses.ToString("N0")</span></span>
+        <strong>Balance: <span id="totalBalance">$ @Model.Balance.ToString("N0")</span></strong>
+    </div>
+
+    <div class="table-responsive bg-white rounded-4 border p-3">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Descripción</th>
+                    <th>Tipo</th>
+                    <th>Categoría</th>
+                    <th>Fecha</th>
+                    <th class="text-end">Valor</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Transactions)
+                {
+                    <tr data-id="@item.Id" data-type="@item.Type"
+                        data-amount="@item.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                        <td>@(string.IsNullOrWhiteSpace(item.Description) ? "—" : item.Description)</td>
+                        <td>
+                            <span class="badge @(item.Type == "Income" ? "badge-income" : "badge-expense")">
+                                @(item.Type == "Income" ? "Ingreso" : "Gasto")
+                            </span>
+                        </td>
+                        <td>@item.Category?.Name</td>
+                        <td>@item.Date.ToString("dd/MM/yyyy")</td>
+                        <td class="text-end text-nowrap @(item.Type == "Income" ? "income-value" : "expense-value")">
+                            $ @item.Amount.ToString("N0")
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Editar</a>
+                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline js-api-delete"
+                                  data-id="@item.Id">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/js/transactions-api.js" asp-append-version="true"></script>
+}

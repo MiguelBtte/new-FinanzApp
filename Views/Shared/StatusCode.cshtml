@@ -1,0 +1,14 @@
+@model int
+@{
+    ViewData["Title"] = "Error " + Model;
+}
+
+@* Página para otros códigos de estado sin contenido (400, 405...). *@
+<div class="empty-state">
+    <div class="empty-icon">!</div>
+    <h3>No pudimos procesar tu solicitud</h3>
+    <p>La solicitud no es válida (código @Model).</p>
+    <p>Vuelve a la página anterior e intenta de nuevo.</p>
+
+    <a class="btn btn-primary mt-3" asp-controller="Home" asp-action="Index">Volver al inicio</a>
+</div>

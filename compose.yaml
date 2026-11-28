@@ -1,0 +1,23 @@
+
+services:
+  db:
+    image: postgres:16
+    container_name: finanzapp-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: finanzapp
+      POSTGRES_USER: finanzapp_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5433:5432"
+    volumes:
+      - finanzapp_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finanzapp_user -d finanzapp"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  finanzapp_data:
+

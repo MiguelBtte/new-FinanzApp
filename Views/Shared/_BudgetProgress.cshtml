@@ -1,0 +1,41 @@
+@model FinanzApp.ViewModels.BudgetStatusViewModel
+
+@* Tarjeta con la barra de progreso de un presupuesto (RF-13, RN-08). *@
+@{
+    var barClass = Model.IsExceeded ? "bg-danger"
+        : Model.IsNearLimit ? "bg-warning"
+        : "bg-success";
+}
+
+<div class="budget-item">
+    <div class="d-flex justify-content-between align-items-baseline">
+        <strong>@Model.CategoryName</strong>
+        <span class="summary-description">
+            $ @Model.Spent.ToString("N0") de $ @Model.LimitAmount.ToString("N0")
+        </span>
+    </div>
+
+    <div class="progress my-2" role="progressbar"
+         aria-valuenow="@Model.Percentage" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-bar @barClass" style="width: @Math.Min(Model.Percentage, 100)%"></div>
+    </div>
+
+    <div class="summary-description">
+        @if (Model.IsExceeded)
+        {
+            <span class="expense-value">
+                ⚠ Te pasaste por $ @((-Model.Remaining).ToString("N0")) (@Model.Percentage %)
+            </span>
+        }
+        else if (Model.IsNearLimit)
+        {
+            <span class="text-warning-emphasis">
+                Cuidado: llevas el @Model.Percentage %. Quedan $ @Model.Remaining.ToString("N0")
+            </span>
+        }
+        else
+        {
+            <span>@Model.Percentage % usado. Quedan $ @Model.Remaining.ToString("N0")</span>
+        }
+    </div>
+</div>
