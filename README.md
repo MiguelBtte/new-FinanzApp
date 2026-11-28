@@ -10,7 +10,7 @@ Proyecto final de Programación Web (IF2003), grupo 603.
 
 **Documento de definición:** [docs/definicion.md](docs/definicion.md)
 
-![Dashboard de FinanzApp](docs/captura-dashboard.png)
+**Dashboard**
 <img width="1459" height="769" alt="image" src="https://github.com/user-attachments/assets/ce580b39-6d3a-4cb4-b18a-db22e1963923" />
 
 
